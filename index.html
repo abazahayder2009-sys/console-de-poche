@@ -222,7 +222,7 @@ $('stage').addEventListener('click',e=>{
 });
 $('addBtn').onclick=()=>pick(cur&&!C.find(c=>c.id===cur).ios?cur:null);
 let want=null,wantTitle=null;
-function pick(id,title){want=id;wantTitle=title||null;$('file').multiple=!title;const c=id&&C.find(x=>x.id===id);$('file').accept=c?c.ext.map(x=>'.'+x).join(',')+',.zip,.7z,.bin':'';$('file').click();}
+function pick(id,title){want=id;wantTitle=title||null;$('file').multiple=!title;const c=id&&C.find(x=>x.id===id);$('file').removeAttribute('accept'); // iPhone grise les extensions inconnues (.gba…) : on accepte tout$('file').click();}
 $('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0,last=null;
   for(const f of fs){let id=want||guess(f.name);if(!id)id=await ask(f.name);if(!id)continue;await save(f,id,wantTitle);n++;last=id;}
   if(!n)return;await load();
