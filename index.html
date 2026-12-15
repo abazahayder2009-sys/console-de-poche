@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Console de poche</title>
+<meta name="claude:search" content="Lanceur d'émulateurs rétro moderne : une étagère de consoles dessinées (Game Boy, GBA, DS, 3DS, Switch, NES, Super Nintendo, N64, Mega Drive, PlayStation) qu'on fait défiler, puis la ludothèque de la console choisie en jaquettes ; un tap lance le jeu. Inclut un guide pour jouer à la 3DS et à la Switch sur iPhone avec des applis dédiées. Style console de salon actuelle, fond sombre et accent rouge.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111114">
+<meta name="apple-mobile-web-app-title" content="Console">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111114;--s1:#1b1b20;--s2:#26262d;--ink:#f5f5f7;--mute:#a1a1ad;--acc:#ff3b3b;--line:#2e2e36}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;margin:0;line-height:1.08}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:12px}
+a{color:var(--ink)}
+#home{padding:calc(14px + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 20px 0;max-width:1240px;margin:0 auto}
+.top h1{font-size:18px;letter-spacing:.01em}
+.top h1 i{font-style:normal;color:var(--acc)}
+.add{white-space:nowrap;background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:11px 18px;min-height:44px}
+/* étagère */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;padding:22px 20px 8px;max-width:1240px;margin:0 auto}
+.con{border-radius:24px;padding:14px 10px;background:var(--s1);display:flex;flex-direction:column;align-items:center;gap:10px;transition:transform .2s,background .2s;position:relative}
+.con:hover{background:var(--s2);transform:translateY(-3px)}
+.con svg{width:100%;max-width:150px;height:auto;aspect-ratio:160/130;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.con b{font-weight:700;font-size:15px;text-align:center}
+.con small{color:var(--mute);font-size:13px;margin-top:-8px}
+.con .tag{position:absolute;top:10px;right:10px;font-size:12px;font-weight:700;background:var(--acc);color:#fff;border-radius:999px;padding:2px 8px}
+/* scène */
+.stage{max-width:1240px;margin:0 auto;padding:6px 20px}
+.backc{display:inline-flex;align-items:center;min-height:44px;background:var(--s1);border-radius:999px;padding:8px 16px;font-weight:700;margin-top:14px}
+.sec{font-size:18px;margin:26px 0 14px}
+.cover .tt{position:relative;font:700 15px/1.2 Unbounded,sans-serif;color:#fff;margin-bottom:8px;overflow-wrap:anywhere}
+.g.sug .cover{--c:#333}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;padding:18px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.hero h2{font-size:clamp(30px,6vw,50px);font-weight:800}
+.hero p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.gw{display:flex;flex-direction:column}
+.g{text-align:left;display:flex;flex-direction:column;gap:8px}
+.cover{aspect-ratio:3/4;border-radius:16px;background:var(--c);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:12px;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .15s}
+.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 80% 0,rgba(255,255,255,.28),transparent 55%),linear-gradient(transparent 40%,rgba(0,0,0,.55))}
+.cover img.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.cover .art{position:absolute;left:50%;top:38%;width:78%;transform:translate(-50%,-50%) rotate(-8deg);opacity:.95}
+.cover .art svg{width:100%;height:auto;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.cover.has .tt{display:none}
+.cover .ini{position:absolute;top:10px;left:12px;font:800 44px/1 Unbounded,sans-serif;color:rgba(255,255,255,.9)}
+.cover .bd{position:relative;font-size:12px;font-weight:700;color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:2px 8px;align-self:flex-start}
+.g:hover .cover,.g:focus-visible .cover{transform:scale(1.03)}
+.g .t{font-weight:600;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.g .t small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.g.new .cover{background:var(--s1);border:2px dashed var(--line);box-shadow:none;align-items:center;justify-content:center;gap:6px}
+.g.new .cover::before{display:none}
+.g.new .plus{font:800 40px/1 Unbounded,sans-serif;color:var(--acc)}
+.g.new .cover span{color:var(--mute);font-size:14px;text-align:center}
+.empty{color:var(--mute);margin:0 0 16px}
+.del{align-self:flex-start;font-size:13px;color:var(--mute);padding:4px 0;min-height:32px}
+/* guide */
+.guide{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--s1);border-radius:20px;padding:18px}
+.card h3{font-size:17px;margin-bottom:4px}
+.card .meta{color:var(--acc);font-weight:700;font-size:14px;margin-bottom:10px}
+.card ol,.card ul{margin:0;padding-left:20px}
+.card li{margin:4px 0}
+.card a.go{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:10px 18px;text-decoration:none}
+.warn{background:#2a1616;border-radius:20px;padding:16px 18px;margin-top:14px;color:#ffd2d2}
+.foot{max-width:1240px;margin:34px auto 0;padding:16px 20px 0;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.foot a{color:var(--mute)}
+/* jeu */
+#play{display:none;position:fixed;inset:0;background:#000;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#play .bar{display:flex;gap:10px;align-items:center;padding:6px 10px}
+#play .bar button{background:var(--s2);border-radius:999px;padding:8px 16px;min-height:40px;font-weight:700}
+#play .bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font-size:14px}
+#game{flex:1;position:relative}
+#ask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:flex-end;justify-content:center;padding:16px}
+#ask .box{background:var(--s1);border-radius:24px;padding:20px;max-width:480px;width:100%;margin-bottom:env(safe-area-inset-bottom)}
+#ask .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#ask .opts button{background:var(--s2);border-radius:14px;padding:12px;min-height:44px;text-align:left;font-weight:600}
+#ask .x{width:100%;border:1px solid var(--line);border-radius:999px;min-height:44px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:10px 18px;opacity:0;transition:opacity .2s;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="home">
+  <div class="top"><h1>Console <i>de poche</i></h1><button class="add" id="addBtn">+ Ajouter</button></div>
+  <nav class="shelf" id="shelf" aria-label="Consoles"></nav>
+  <main class="stage" id="stage"></main>
+  <p class="foot">Les jeux ne sont pas fournis : importe les copies de tes propres cartouches ou disques, elles restent sur ton appareil. Moteur : <a href="https://emulatorjs.org">EmulatorJS</a> (GPL-3.0).</p>
+</div>
+
+<div id="play"><span id="title" hidden></span><div id="game"></div></div>
+<div id="ask"><div class="box"><b id="aq">Quelle console ?</b><div class="opts" id="opts"></div><button class="x" id="ax">Annuler</button></div></div>
+<div id="toast"></div>
+<input type="file" id="file" multiple hidden>
+<input type="file" id="pic" accept="image/*" hidden>
+
+<script>
+{
+// Dessins des consoles (SVG, 160x130)
+const D={
+gb:`<rect x="45" y="6" width="70" height="118" rx="8" fill="#cfcac0"/><rect x="45" y="6" width="70" height="118" rx="8" fill="url(#sh)"/><rect x="53" y="16" width="54" height="44" rx="4" fill="#5d5b6a"/><rect x="62" y="22" width="36" height="32" fill="#9bbc0f"/><rect x="58" y="80" width="6" height="18" fill="#222"/><rect x="52" y="86" width="18" height="6" fill="#222"/><circle cx="95" cy="92" r="5" fill="#a3124d"/><circle cx="106" cy="85" r="5" fill="#a3124d"/>`,
+gbc:`<rect x="45" y="6" width="70" height="118" rx="10" fill="#7a3be0"/><rect x="45" y="6" width="70" height="118" rx="10" fill="url(#sh)"/><rect x="53" y="16" width="54" height="44" rx="6" fill="#2a2433"/><rect x="61" y="22" width="38" height="32" fill="#6ad0ff"/><rect x="58" y="80" width="6" height="18" fill="#222"/><rect x="52" y="86" width="18" height="6" fill="#222"/><circle cx="95" cy="92" r="5" fill="#222"/><circle cx="106" cy="85" r="5" fill="#222"/>`,
+gba:`<path d="M10 40q0-14 16-14h108q16 0 16 14v50q0 14-16 14H26q-16 0-16-14z" fill="#4b3fc0"/><path d="M10 40q0-14 16-14h108q16 0 16 14v50q0 14-16 14H26q-16 0-16-14z" fill="url(#sh)"/><rect x="46" y="34" width="68" height="54" rx="5" fill="#26214f"/><rect x="52" y="40" width="56" height="42" fill="#7fd6c9"/><rect x="24" y="56" width="5" height="17" fill="#222"/><rect x="18" y="62" width="17" height="5" fill="#222"/><circle cx="130" cy="68" r="5" fill="#ccc"/><circle cx="138" cy="58" r="5" fill="#ccc"/>`,
+nds:`<rect x="24" y="4" width="112" height="60" rx="6" fill="#dfe3e8"/><rect x="48" y="10" width="64" height="48" fill="#3a7bd5"/><rect x="24" y="66" width="112" height="60" rx="6" fill="#c9ced6"/><rect x="24" y="4" width="112" height="122" rx="6" fill="url(#sh)"/><rect x="52" y="72" width="56" height="44" fill="#a6d8ff"/><rect x="33" y="86" width="5" height="15" fill="#333"/><rect x="28" y="91" width="15" height="5" fill="#333"/><circle cx="125" cy="94" r="4" fill="#333"/><circle cx="125" cy="84" r="4" fill="#333"/>`,
+n3ds:`<rect x="18" y="4" width="124" height="62" rx="8" fill="#1d2b54"/><rect x="34" y="10" width="92" height="50" fill="#ffb347"/><rect x="22" y="68" width="116" height="58" rx="8" fill="#26386b"/><rect x="18" y="4" width="124" height="122" rx="8" fill="url(#sh)"/><rect x="52" y="74" width="56" height="44" fill="#9fd3ff"/><circle cx="36" cy="82" r="7" fill="#555"/><rect x="33" y="98" width="5" height="14" fill="#111"/><rect x="28" y="103" width="15" height="5" fill="#111"/><circle cx="125" cy="92" r="4" fill="#e74c3c"/><circle cx="125" cy="102" r="4" fill="#3498db"/>`,
+switch:`<rect x="4" y="28" width="26" height="74" rx="13" fill="#00c3e3"/><rect x="130" y="28" width="26" height="74" rx="13" fill="#ff4554"/><rect x="26" y="28" width="108" height="74" rx="4" fill="#2b2b2e"/><rect x="34" y="34" width="92" height="62" fill="#4a90e2"/><rect x="4" y="28" width="152" height="74" rx="13" fill="url(#sh)"/><circle cx="17" cy="54" r="6" fill="#111"/><circle cx="143" cy="76" r="6" fill="#111"/>`,
+nes:`<rect x="6" y="44" width="148" height="62" rx="4" fill="#cfcac4"/><rect x="6" y="80" width="148" height="26" fill="#4a4a4a"/><rect x="6" y="44" width="148" height="62" rx="4" fill="url(#sh)"/><rect x="38" y="52" width="84" height="20" rx="2" fill="#2c2c2c"/><rect x="18" y="88" width="16" height="6" fill="#c8312b"/><rect x="40" y="88" width="16" height="6" fill="#c8312b"/>`,
+snes:`<path d="M6 60q0-14 14-14h120q14 0 14 14v34q0 14-14 14H20Q6 108 6 94z" fill="#d6d3dd"/><path d="M6 60q0-14 14-14h120q14 0 14 14v34q0 14-14 14H20Q6 108 6 94z" fill="url(#sh)"/><rect x="46" y="40" width="68" height="22" rx="4" fill="#9a96a6"/><circle cx="30" cy="88" r="5" fill="#7b6fb0"/><circle cx="130" cy="88" r="5" fill="#7b6fb0"/>`,
+n64:`<path d="M10 70l20-34h100l20 34v30q0 8-8 8H18q-8 0-8-8z" fill="#2d2d33"/><path d="M10 70l20-34h100l20 34v30q0 8-8 8H18q-8 0-8-8z" fill="url(#sh)"/><rect x="54" y="40" width="52" height="18" rx="2" fill="#151518"/><circle cx="80" cy="86" r="10" fill="#1a1a1e"/><rect x="72" y="83" width="5" height="5" fill="#e53935"/><rect x="83" y="83" width="5" height="5" fill="#43a047"/><rect x="72" y="90" width="5" height="5" fill="#1e88e5"/><rect x="83" y="90" width="5" height="5" fill="#fdd835"/>`,
+md:`<path d="M8 56q0-12 12-12h120q12 0 12 12v40q0 12-12 12H20Q8 108 8 96z" fill="#1c1c1c"/><path d="M8 56q0-12 12-12h120q12 0 12 12v40q0 12-12 12H20Q8 108 8 96z" fill="url(#sh)"/><circle cx="80" cy="70" r="26" fill="#2b2b2b"/><rect x="58" y="64" width="44" height="10" rx="2" fill="#0d0d0d"/><rect x="18" y="94" width="22" height="5" rx="2" fill="#d32f2f"/>`,
+sms:`<path d="M8 60l16-16h112l16 16v40q0 8-8 8H16q-8 0-8-8z" fill="#151515"/><path d="M8 60l16-16h112l16 16v40q0 8-8 8H16q-8 0-8-8z" fill="url(#sh)"/><rect x="30" y="56" width="100" height="10" fill="#c62828"/><rect x="50" y="76" width="60" height="16" rx="2" fill="#2a2a2a"/>`,
+gg:`<path d="M6 46q0-12 14-12h120q14 0 14 12v40q0 12-14 12H20Q6 98 6 86z" fill="#2f2f38"/><path d="M6 46q0-12 14-12h120q14 0 14 12v40q0 12-14 12H20Q6 98 6 86z" fill="url(#sh)"/><rect x="48" y="40" width="64" height="52" rx="4" fill="#141418"/><rect x="56" y="46" width="48" height="40" fill="#3fa9f5"/><rect x="22" y="58" width="5" height="16" fill="#111"/><rect x="16" y="63" width="17" height="5" fill="#111"/><circle cx="128" cy="68" r="5" fill="#2962ff"/><circle cx="140" cy="62" r="5" fill="#2962ff"/>`,
+psx:`<rect x="6" y="44" width="148" height="66" rx="6" fill="#bcc0c6"/><rect x="6" y="44" width="148" height="66" rx="6" fill="url(#sh)"/><circle cx="66" cy="74" r="26" fill="#a9adb4"/><circle cx="66" cy="74" r="7" fill="#8e9299"/><rect x="108" y="58" width="34" height="8" rx="3" fill="#8e9299"/><circle cx="116" cy="92" r="4" fill="#555"/><circle cx="132" cy="92" r="4" fill="#555"/>`
+};
+const svg=k=>`<svg viewBox="0 0 160 130" aria-hidden="true"><defs><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>${D[k]}</svg>`;
+
+// Consoles jouables ici
+const C=[
+ {id:'gb',n:'Game Boy',y:1989,core:'gambatte',c:'#6f7d2a',ext:['gb']},
+ {id:'gbc',n:'Game Boy Color',y:1998,core:'gambatte',c:'#7a3be0',ext:['gbc']},
+ {id:'gba',n:'Game Boy Advance',y:2001,core:'mgba',c:'#4b3fc0',ext:['gba']},
+ {id:'nds',n:'Nintendo DS',y:2004,core:'melonds',c:'#2f6fc4',ext:['nds']},
+ {id:'nes',n:'NES',y:1985,core:'fceumm',c:'#c8312b',ext:['nes','fds','unf','unif']},
+ {id:'snes',n:'Super Nintendo',y:1990,core:'snes9x',c:'#6d5fb0',ext:['sfc','smc','fig','swc']},
+ {id:'n64',n:'Nintendo 64',y:1996,core:'mupen64plus_next',c:'#1f8a4c',ext:['n64','z64','v64']},
+ {id:'md',n:'Mega Drive',y:1990,core:'genesis_plus_gx',c:'#333',ext:['md','gen','smd','68k']},
+ {id:'sms',n:'Master System',y:1986,core:'genesis_plus_gx',c:'#b3262e',ext:['sms']},
+ {id:'gg',n:'Game Gear',y:1990,core:'genesis_plus_gx',c:'#3a3a48',ext:['gg']},
+ {id:'psx',n:'PlayStation',y:1994,core:'pcsx_rearmed',c:'#596273',ext:['cue','chd','pbp','m3u','ccd','iso','img']},
+ {id:'n3ds',n:'Nintendo 3DS',y:2011,ext:[],ios:1,c:'#26386b'},
+ {id:'switch',n:'Nintendo Switch',y:2017,ext:[],ios:1,c:'#e60012'},
+];
+// Jeux proposés par console (titres seulement : le fichier vient de toi)
+const SUG={
+ gb:['Pokémon Rouge','Pokémon Bleu','Pokémon Jaune','Tetris','Super Mario Land 2','Zelda Link\'s Awakening','Kirby\'s Dream Land'],
+ gbc:['Pokémon Cristal','Pokémon Or','Pokémon Argent','Zelda Oracle of Ages','Zelda Oracle of Seasons','Super Mario Bros Deluxe','Wario Land 3'],
+ gba:['Pokémon Émeraude','Pokémon Rubis','Pokémon Saphir','Pokémon Rouge Feu','Mario Kart Super Circuit','Zelda The Minish Cap','Metroid Fusion','Advance Wars','Fire Emblem'],
+ nds:['New Super Mario Bros','Mario Kart DS','Pokémon Platine','Pokémon HeartGold','Pokémon Noir','Pokémon Blanc 2','Zelda Phantom Hourglass','Professeur Layton'],
+ nes:['Super Mario Bros','Super Mario Bros 3','The Legend of Zelda','Metroid','Mega Man 2','Punch-Out'],
+ snes:['Super Mario World','Zelda A Link to the Past','Super Metroid','Donkey Kong Country','Super Mario Kart','Chrono Trigger'],
+ n64:['Super Mario 64','Mario Kart 64','Zelda Ocarina of Time','GoldenEye 007','Super Smash Bros','Banjo-Kazooie'],
+ md:['Sonic the Hedgehog','Sonic the Hedgehog 2','Streets of Rage 2','Gunstar Heroes','Mortal Kombat'],
+ sms:['Alex Kidd in Miracle World','Sonic the Hedgehog','Wonder Boy III'],
+ gg:['Sonic Triple Trouble','Shinobi','Columns'],
+ psx:['Crash Bandicoot','Spyro the Dragon','Final Fantasy VII','Metal Gear Solid','Gran Turismo 2','Tekken 3'],
+};
+// Jeux libres inclus : se lancent sans rien importer
+const FREE={};
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[\(\[].*?[\)\]]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const match=(g,t)=>g.title===t||norm(pretty(g.name))===norm(t)||(n=>n.startsWith(norm(t)+' ')&&!/^\d/.test(n.slice(norm(t).length+1)))(norm(pretty(g.name)));
+
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const pretty=n=>n.replace(/\.[^.]+$/,'').replace(/\s*[\(\[][^)\]]*[\)\]]/g,'').replace(/[_.]+/g,' ').trim()||n;
+const initials=t=>t.split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+let lib=[], cur=null, db=null;
+function localStorageGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function localStorageSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,2200);}
+const urls=new Map();
+const imgUrl=g=>{if(!g||!g.cover)return null;if(typeof g.cover==='string')return g.cover;if(!urls.has(g.name))urls.set(g.name,URL.createObjectURL(g.cover));return urls.get(g.name);};
+const cover=(c,title,src)=>`<div class="cover${src?' has':''}" style="--c:${c.c}">${src?`<img class="pic" src="${esc(src)}" alt="">`:`<span class="art">${svg(c.id)}</span>`}<span class="tt">${esc(title)}</span><span class="bd">${c.n}</span></div>`;
+
+function renderShelf(){
+  $('shelf').innerHTML=C.map(c=>{const n=lib.filter(g=>g.id===c.id).length;
+    return `<button class="con" data-id="${c.id}">${n?`<span class="tag">${n}</span>`:''}${svg(c.id)}<b>${c.n}</b><small>${c.ios?'Sur iPhone':c.y}</small></button>`}).join('');
+}
+function view(){
+  cur=C.some(c=>c.id===location.hash.slice(1))?location.hash.slice(1):null;
+  $('shelf').hidden=!!cur;$('stage').hidden=!cur;
+  if(cur)renderStage();else renderShelf();
+  window.scrollTo(0,0);
+}
+function renderStage(){
+  const c=C.find(x=>x.id===cur);
+  const back='<button class="backc" data-back>← Toutes les consoles</button>';
+  if(c.ios){$('stage').innerHTML=back+guide(c);return;}
+  const mine=lib.filter(g=>g.id===c.id);
+  const sug=(SUG[c.id]||[]).map(t=>({t,g:mine.find(g=>match(g,t))}));
+  const used=new Set(sug.filter(x=>x.g).map(x=>x.g.name));
+  const others=mine.filter(g=>!used.has(g.name));
+  const ready=sug.filter(x=>x.g), todo=sug.filter(x=>!x.g);
+  const card=g=>`<div class="gw"><button class="g" data-play="${esc(g.name)}">${cover(c,g.title||pretty(g.name),imgUrl(g))}<span class="t">${esc(g.title||pretty(g.name))}<small>Prêt · ${esc(ago(g.last||g.at))}</small></span></button><span><button class="del" data-img="${esc(g.name)}">Changer l'image</button> · <button class="del" data-del="${esc(g.name)}">Retirer</button></span></div>`;
+  $('stage').innerHTML=back+`<div class="hero"><div><h2>${c.n}</h2><p>Touche une jaquette pour jouer. L'image de chaque jeu se met toute seule après ta première partie (capture d'écran du jeu), ou choisis-la avec « Changer l'image ».</p></div></div>
+  ${(FREE[c.id]||[]).length?`<h3 class="sec">Inclus, gratuits</h3><div class="games">${FREE[c.id].map((f,i)=>`<button class="g" data-free="${i}">${cover(c,f.t,f.img||null)}<span class="t">${esc(f.t)}<small>${esc(f.d)} · jeu libre</small></span></button>`).join('')}</div><p class="empty" style="margin-top:10px;font-size:13px">${FREE[c.id].map(f=>`${esc(f.t)} par ${esc(f.by)} (${esc(f.lic)}), <a href="${f.url}">code source</a>`).join(' · ')}</p>`:''}
+  ${ready.length||others.length?`<h3 class="sec">Prêts à jouer</h3><div class="games">${[...ready.map(x=>x.g),...others].map(card).join('')}</div>`:''}
+  <h3 class="sec">Jeux proposés</h3><div class="games">${todo.map(x=>`<button class="g" data-sug="${esc(x.t)}">${cover(c,x.t)}<span class="t">${esc(x.t)}<small>À ajouter</small></span></button>`).join('')}
+  <button class="g new" data-add="${c.id}"><div class="cover"><span class="plus">+</span><span>Autre jeu ${c.n}</span></div></button></div>`;
+}
+function ago(t){if(!t)return'';const d=Math.round((Date.now()-t)/864e5);return d<1?"aujourd'hui":d<2?'hier':`il y a ${d} j`;}
+function guide(c){
+  const is3=c.id==='n3ds';
+  return `<div class="hero"><div><h2>${c.n}</h2><p>${is3?'Trop lourde pour un navigateur, mais elle tourne très bien sur iPhone avec une appli de l\'App Store.':'Le seul moyen sur iPhone aujourd\'hui est MeloNX, une appli hors App Store. Ça demande un iPhone récent et un peu de bricolage.'}</p></div></div>
+  <div class="guide">${is3?`
+   <div class="card"><h3>Manic EMU</h3><div class="meta">App Store · gratuit, options premium</div><p>Le plus simple : il fait la 3DS (moteur Azahar) et beaucoup d'autres consoles, avec jaquettes et manettes à l'écran. C'est aussi une vraie appli installée sur ton écran d'accueil.</p><ol><li>Installe Manic EMU depuis l'App Store.</li><li>Mets tes fichiers .3ds / .cci (déchiffrés) dans l'app Fichiers.</li><li>Dans Manic EMU, importe-les, ils s'affichent en jaquettes.</li></ol><a class="go" href="https://apps.apple.com/us/app/manic-emu-game-emulator/id6743335790">Voir sur l'App Store</a></div>
+   <div class="card"><h3>Folium</h3><div class="meta">App Store · payant (quelques euros)</div><p>Alternative spécialisée 3DS, réputée stable. Même principe : tu importes tes propres jeux depuis Fichiers.</p></div>`:`
+   <div class="card"><h3>MeloNX</h3><div class="meta">Hors App Store · iPhone 15 Pro ou plus récent conseillé</div><ol><li>Installe SideStore (ou AltStore) sur ton iPhone, depuis un ordinateur.</li><li>Installe MeloNX avec SideStore.</li><li>Active le « JIT » avec l'appli StikDebug, obligatoire pour que les jeux tournent.</li><li>Ajoute les clés (prod.keys) et le firmware extraits de <b>ta</b> Switch, puis tes jeux (.nsp / .xci).</li></ol></div>
+   <div class="card"><h3>À savoir</h3><ul><li>Le JIT est signalé comme cassé sur iOS 27.0 : vérifie la page de StikDebug avant de te lancer.</li><li>Les gros jeux demandent beaucoup de mémoire : sur un iPhone plus ancien, ça rame ou ça plante.</li><li>Sur Android ou PC, l'émulation Switch est bien plus simple.</li></ul></div>`}
+  </div>`;
+}
+
+$('shelf').addEventListener('click',e=>{const b=e.target.closest('.con');if(b)location.hash=b.dataset.id;});
+window.addEventListener('hashchange',view);
+$('stage').addEventListener('click',e=>{
+  const p=e.target.closest('[data-play]');if(p){const g=lib.find(x=>x.name===p.dataset.play);if(g)play(g);return;}
+  const d=e.target.closest('[data-del]');if(d){remove(d.dataset.del);return;}
+  const a=e.target.closest('[data-add]');if(a){pick(a.dataset.add);return;}
+  const im=e.target.closest('[data-img]');if(im){pickImg(im.dataset.img);return;}
+  const fr=e.target.closest('[data-free]');if(fr){playFree(FREE[cur][fr.dataset.free],cur);return;}
+  const sg=e.target.closest('[data-sug]');if(sg){pick(cur,sg.dataset.sug);return;}
+  if(e.target.closest('[data-back]'))location.hash='';
+});
+$('addBtn').onclick=()=>pick(cur&&!C.find(c=>c.id===cur).ios?cur:null);
+let want=null,wantTitle=null;
+function pick(id,title){want=id;wantTitle=title||null;$('file').multiple=!title;const c=id&&C.find(x=>x.id===id);$('file').accept=c?c.ext.map(x=>'.'+x).join(',')+',.zip,.7z,.bin':'';$('file').click();}
+$('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0,last=null;
+  for(const f of fs){let id=want||guess(f.name);if(!id)id=await ask(f.name);if(!id)continue;await save(f,id,wantTitle);n++;last=id;}
+  if(!n)return;await load();
+  if(wantTitle){const g=lib.find(x=>x.name===fs[0].name);if(g){play(g);return;}}
+  toast(n>1?`${n} jeux ajoutés`:'Jeu ajouté');if(location.hash.slice(1)!==last)location.hash=last;};
+function guess(name){const x=name.split('.').pop().toLowerCase();return C.find(c=>c.ext.includes(x))?.id;}
+function ask(name){return new Promise(r=>{$('aq').textContent=`Pour quelle console est « ${name} » ?`;$('opts').innerHTML=C.filter(c=>!c.ios).map(c=>`<button data-id="${c.id}">${c.n}</button>`).join('');$('ask').style.display='flex';$('opts').onclick=e=>{const b=e.target.closest('button');if(b){$('ask').style.display='none';r(b.dataset.id);}};$('ax').onclick=()=>{$('ask').style.display='none';r(null);};});}
+
+function play(g){
+  const c=C.find(x=>x.id===g.id);
+  if(!g.free){g.last=Date.now();try{store('readwrite').put(g);}catch(e){}}
+  $('home').style.display='none';$('play').style.display='flex';$('title').textContent=g.title||pretty(g.name);
+  Object.assign(window,{EJS_player:'#game',EJS_core:c.core,EJS_gameUrl:new File([g.data],g.name),EJS_gameName:g.name.replace(/\.[^.]+$/,''),
+    EJS_pathtodata:'data/',EJS_DEBUG_XX:true,EJS_language:'en-US',EJS_disableAutoLang:true,EJS_startOnLoaded:true,EJS_color:'#ff3b3b',EJS_backgroundColor:'#000'});
+  curGame=g;setTimeout(()=>{if(!g.cover)snap(g);},25000);if(g.data.byteLength<64e6)setInterval(()=>snap(g),60000);
+  const s=document.createElement('script');s.src='data/loader.js';document.body.appendChild(s);
+}
+let imgFor=null;
+function pickImg(name){imgFor=name;$('pic').click();}
+$('pic').onchange=e=>{const f=e.target.files[0];e.target.value='';const g=lib.find(x=>x.name===imgFor);if(!f||!g||!db)return;g.cover=f;g.coverSet=1;urls.delete(g.name);store('readwrite').put(g).onsuccess=()=>{renderStage();toast('Image changée');};};
+function snap(g){return new Promise(r=>{const E=window.EJS_emulator;if(!E||!E.started||g.free||g.coverSet||!db)return r();const t=setTimeout(r,1500);
+  try{E.gameManager.screenshot().then(png=>{clearTimeout(t);g.cover=new Blob([png],{type:'image/png'});urls.delete(g.name);try{store('readwrite').put(g).onsuccess=()=>r();}catch(e){r();}});}catch(e){clearTimeout(t);r();}});}
+let curGame=null;
+function playFree(f,id){toast('Chargement…');const s=document.createElement('script');s.src=f.src;s.onload=()=>{const b=atob(window.CDP_ROMS[f.key]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);play({name:f.file,title:f.t,id,data:u.buffer,free:1});};s.onerror=()=>toast('Jeu introuvable');document.body.appendChild(s);}
+// Pas de barre en haut : on quitte avec « Exit Emulation » dans le menu du jeu
+(function hook(){const E=window.EJS_emulator;if(!E||!E.on)return setTimeout(hook,300);E.on('exit',()=>setTimeout(()=>location.reload(),300));})();
+
+// Ludothèque (IndexedDB, même base que la version précédente)
+function openDb(){return new Promise(r=>{try{const q=indexedDB.open('console-de-poche',1);q.onupgradeneeded=()=>q.result.createObjectStore('roms',{keyPath:'name'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(e){r(null);}});}
+function store(m){return db.transaction('roms',m).objectStore('roms');}
+function save(f,id,title){return new Promise(async r=>{if(!db){toast('Stockage indisponible');return r();}try{const data=await f.arrayBuffer();const q=store('readwrite').put({name:f.name,id,title:title||undefined,data,at:Date.now()});q.onsuccess=q.onerror=()=>r();}catch(e){r();}});}
+function remove(name){if(!db)return;const q=store('readwrite').delete(name);q.onsuccess=()=>{load();toast('Jeu retiré');};}
+function load(){return new Promise(r=>{const done=()=>{view();r();};if(!db)return done();try{const q=store('readonly').getAll();q.onsuccess=()=>{lib=q.result.filter(g=>C.some(c=>c.id===g.id)).sort((a,b)=>(b.last||b.at)-(a.last||a.at));done();};q.onerror=done;}catch(e){done();}});}
+view();
+openDb().then(x=>{db=x;load();});
+}
+</script>
+</body>
+</html>
