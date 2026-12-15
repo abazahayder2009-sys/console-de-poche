@@ -87,27 +87,33 @@ a{color:var(--ink)}
 #ask .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
 #ask .opts button{background:var(--s2);border-radius:14px;padding:12px;min-height:44px;text-align:left;font-weight:600}
 #ask .x{width:100%;border:1px solid var(--line);border-radius:999px;min-height:44px;color:var(--mute)}
+.wipe{display:block;margin:18px 0 0;min-height:44px;padding:10px 18px;border-radius:999px;background:#3a1717;color:#ffb4b4;font-weight:700}
+#conf{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:flex-end;justify-content:center;padding:16px;z-index:9}
+#conf .box{background:var(--s1);border-radius:24px;padding:20px;max-width:480px;width:100%;margin-bottom:env(safe-area-inset-bottom)}
+#conf .x{width:100%;border:1px solid var(--line);border-radius:999px;min-height:44px;color:var(--mute)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:10px 18px;opacity:0;transition:opacity .2s;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="home">
-  <div class="top"><h1>Console <i>de poche</i> <span class="ver">Version 6</span></h1><button class="add" id="addBtn">+ Ajouter</button></div>
+  <div class="top"><h1>Console <i>de poche</i> <span class="ver">Version 7</span></h1><button class="add" id="addBtn">+ Ajouter</button></div>
   <nav class="shelf" id="shelf" aria-label="Consoles"></nav>
+  <div class="stage" id="wipeAll" hidden><button class="wipe" data-wipe="*">Supprimer tous mes jeux importés</button></div>
   <main class="stage" id="stage"></main>
-  <p class="foot">Les jeux ne sont pas fournis : importe les copies de tes propres cartouches ou disques, elles restent sur ton appareil. Moteur : <a href="https://emulatorjs.org">EmulatorJS</a> (GPL-3.0). <b>Version 6</b></p>
+  <p class="foot">Les jeux ne sont pas fournis : importe les copies de tes propres cartouches ou disques, elles restent sur ton appareil. Moteur : <a href="https://emulatorjs.org">EmulatorJS</a> (GPL-3.0). <b>Version 7</b></p>
 </div>
 
 <div id="play"><span id="title" hidden></span><div id="game"></div></div>
 <div id="ask"><div class="box"><b id="aq">Quelle console ?</b><div class="opts" id="opts"></div><button class="x" id="ax">Annuler</button></div></div>
+<div id="conf"><div class="box"><b id="cq"></b><p id="cp" style="color:var(--mute);margin:8px 0 14px"></p><button class="wipe" id="cy" style="width:100%;margin:0 0 8px">Oui, supprimer</button><button class="x" id="cn">Annuler</button></div></div>
 <div id="toast"></div>
 <input type="file" id="file" multiple hidden>
 <input type="file" id="pic" accept="image/*" hidden>
 
 <script>
 /* Mise à jour auto : si une version plus récente est en ligne, on la charge */
-(function(){const V=6;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t,10);if(n>V)location.replace(location.pathname+'?v='+n+location.hash);}).catch(()=>{});}catch(e){}})();
+(function(){const V=7;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t,10);if(n>V)location.replace(location.pathname+'?v='+n+location.hash);}).catch(()=>{});}catch(e){}})();
 </script>
 <script>
 {
@@ -182,7 +188,7 @@ function renderShelf(){
 }
 function view(){
   cur=C.some(c=>c.id===location.hash.slice(1))?location.hash.slice(1):null;
-  $('shelf').hidden=!!cur;$('stage').hidden=!cur;
+  $('shelf').hidden=!!cur;$('stage').hidden=!cur;$('wipeAll').hidden=!!cur||!lib.length;
   if(cur)renderStage();else renderShelf();
   window.scrollTo(0,0);
 }
@@ -198,7 +204,7 @@ function renderStage(){
   const card=g=>`<div class="gw"><button class="g" data-play="${esc(g.name)}">${cover(c,g.title||pretty(g.name),imgUrl(g))}<span class="t">${esc(g.title||pretty(g.name))}<small>Prêt · ${esc(ago(g.last||g.at))}</small></span></button><span><button class="del" data-img="${esc(g.name)}">Changer l'image</button> · <button class="del" data-del="${esc(g.name)}">Retirer</button></span></div>`;
   $('stage').innerHTML=back+`<div class="hero"><div><h2>${c.n}</h2><p>Touche une jaquette pour jouer. L'image de chaque jeu se met toute seule après ta première partie (capture d'écran du jeu), ou choisis-la avec « Changer l'image ».</p></div></div>
   ${(FREE[c.id]||[]).length?`<h3 class="sec">Inclus, gratuits</h3><div class="games">${FREE[c.id].map((f,i)=>`<button class="g" data-free="${i}">${cover(c,f.t,f.img||null)}<span class="t">${esc(f.t)}<small>${esc(f.d)} · jeu libre</small></span></button>`).join('')}</div><p class="empty" style="margin-top:10px;font-size:13px">${FREE[c.id].map(f=>`${esc(f.t)} par ${esc(f.by)} (${esc(f.lic)}), <a href="${f.url}">code source</a>`).join(' · ')}</p>`:''}
-  ${ready.length||others.length?`<h3 class="sec">Prêts à jouer</h3><div class="games">${[...ready.map(x=>x.g),...others].map(card).join('')}</div>`:''}
+  ${ready.length||others.length?`<h3 class="sec">Prêts à jouer</h3><div class="games">${[...ready.map(x=>x.g),...others].map(card).join('')}</div><button class="wipe" data-wipe="${c.id}">Supprimer tous les jeux ${c.n} (${mine.length})</button>`:''}
   <h3 class="sec">Jeux proposés</h3><div class="games">${todo.map(x=>`<button class="g" data-sug="${esc(x.t)}">${cover(c,x.t)}<span class="t">${esc(x.t)}<small>À ajouter</small></span></button>`).join('')}
   <button class="g new" data-add="${c.id}"><div class="cover"><span class="plus">+</span><span>Autre jeu ${c.n}</span></div></button></div>`;
 }
@@ -259,6 +265,16 @@ function playFree(f,id){toast('Chargement…');const s=document.createElement('s
 function openDb(){return new Promise(r=>{try{const q=indexedDB.open('console-de-poche',1);q.onupgradeneeded=()=>q.result.createObjectStore('roms',{keyPath:'name'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(e){r(null);}});}
 function store(m){return db.transaction('roms',m).objectStore('roms');}
 function save(f,id,title){return new Promise(async r=>{if(!db){toast('Stockage indisponible');return r();}try{const data=await f.arrayBuffer();const q=store('readwrite').put({name:f.name,id,title:title||undefined,data,at:Date.now()});q.onsuccess=q.onerror=()=>r();}catch(e){r();}});}
+function wipe(id){
+  const list=lib.filter(g=>id==='*'||g.id===id);if(!list.length||!db)return;
+  const c=C.find(x=>x.id===id);
+  $('cq').textContent=id==='*'?`Supprimer tes ${list.length} jeux importés ?`:`Supprimer tes ${list.length} jeux ${c.n} ?`;
+  $('cp').textContent='Les fichiers sont retirés de l\'appli (pas de ton iPhone). Les sauvegardes de parties restent.';
+  $('conf').style.display='flex';
+  $('cn').onclick=()=>{$('conf').style.display='none';};
+  $('cy').onclick=()=>{$('conf').style.display='none';const st=store('readwrite');list.forEach(g=>st.delete(g.name));st.transaction.oncomplete=()=>{load();toast(list.length>1?`${list.length} jeux supprimés`:'Jeu supprimé');};};
+}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-wipe]');if(w)wipe(w.dataset.wipe);});
 function remove(name){if(!db)return;const q=store('readwrite').delete(name);q.onsuccess=()=>{load();toast('Jeu retiré');};}
 function load(){return new Promise(r=>{const done=()=>{view();r();};if(!db)return done();try{const q=store('readonly').getAll();q.onsuccess=()=>{lib=q.result.filter(g=>C.some(c=>c.id===g.id)).sort((a,b)=>(b.last||b.at)-(a.last||a.at));done();};q.onerror=done;}catch(e){done();}});}
 view();
