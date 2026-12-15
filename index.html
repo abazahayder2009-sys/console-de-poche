@@ -95,7 +95,7 @@ a{color:var(--ink)}
   <div class="top"><h1>Console <i>de poche</i></h1><button class="add" id="addBtn">+ Ajouter</button></div>
   <nav class="shelf" id="shelf" aria-label="Consoles"></nav>
   <main class="stage" id="stage"></main>
-  <p class="foot">Les jeux ne sont pas fournis : importe les copies de tes propres cartouches ou disques, elles restent sur ton appareil. Moteur : <a href="https://emulatorjs.org">EmulatorJS</a> (GPL-3.0). <b>Version 4</b></p>
+  <p class="foot">Les jeux ne sont pas fournis : importe les copies de tes propres cartouches ou disques, elles restent sur ton appareil. Moteur : <a href="https://emulatorjs.org">EmulatorJS</a> (GPL-3.0). <b>Version 5</b></p>
 </div>
 
 <div id="play"><span id="title" hidden></span><div id="game"></div></div>
@@ -106,7 +106,7 @@ a{color:var(--ink)}
 
 <script>
 /* Mise à jour auto : si une version plus récente est en ligne, on la charge */
-(function(){const V=4;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t,10);if(n>V)location.replace(location.pathname+'?v='+n+location.hash);}).catch(()=>{});}catch(e){}})();
+(function(){const V=5;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t,10);if(n>V)location.replace(location.pathname+'?v='+n+location.hash);}).catch(()=>{});}catch(e){}})();
 </script>
 <script>
 {

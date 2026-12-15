@@ -600,7 +600,7 @@ class EmulatorJS {
             }
 
             // Patched: cores are shipped pre-extracted as plain .js/.wasm files
-            const dir = "cores/" + this.getCore() + "-wasm/";
+            const dir = "cores/" + this.getCore() + (["mgba"].includes(this.getCore()) ? "-legacy-wasm/" : "-wasm/"); // GBA : rendu logiciel, plus fiable
             const abs = (f) => new URL(this.config.dataPath + dir + f, location.href).href;
             this.coreUrls = { js: abs(this.getCore() + "_libretro.js"), wasm: abs(this.getCore() + "_libretro.wasm") };
             this.defaultCoreOpts = {};
