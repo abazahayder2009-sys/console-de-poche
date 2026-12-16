@@ -91,20 +91,51 @@ a{color:var(--ink)}
 #conf{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);align-items:flex-end;justify-content:center;padding:16px;z-index:9}
 #conf .box{background:var(--s1);border-radius:24px;padding:20px;max-width:480px;width:100%;margin-bottom:env(safe-area-inset-bottom)}
 #conf .x{width:100%;border:1px solid var(--line);border-radius:999px;min-height:44px;color:var(--mute)}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:10px 18px;opacity:0;transition:opacity .2s;pointer-events:none}
+#gear{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:20;width:44px;height:44px;border-radius:50%;background:rgba(30,30,36,.7);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#sheet{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .pan{background:var(--s1);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+#sheet .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+#sheet .ph b{font:700 17px Unbounded,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sheet .ph button{width:44px;height:44px;border-radius:50%;background:var(--s2);font-size:18px}
+#sheet .lab{margin:14px 0 8px;color:var(--mute);font-size:14px;font-weight:600}
+.speeds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.speeds button{min-height:48px;border-radius:14px;background:var(--s2);font-weight:700;font-size:15px}
+.speeds button[aria-pressed=true]{background:var(--acc);color:#fff}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts button{min-height:52px;border-radius:14px;background:var(--s2);font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.acts small{color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
+.quit{width:100%;margin-top:12px;min-height:50px;border-radius:999px;background:#3a1717;color:#ffb4b4;font-weight:700}
+.ejs_menu_bar,.ejs_virtualGamepad_open{display:none!important}
+#toast{z-index:40;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;border-radius:999px;padding:10px 18px;opacity:0;transition:opacity .2s;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="home">
-  <div class="top"><h1>Console <i>de poche</i> <span class="ver">Version 7</span></h1><button class="add" id="addBtn">+ Ajouter</button></div>
+  <div class="top"><h1>Console <i>de poche</i> <span class="ver">Version 8</span></h1><button class="add" id="addBtn">+ Ajouter</button></div>
   <nav class="shelf" id="shelf" aria-label="Consoles"></nav>
   <div class="stage" id="wipeAll" hidden><button class="wipe" data-wipe="*">Supprimer tous mes jeux importés</button></div>
   <main class="stage" id="stage"></main>
-  <p class="foot">Les jeux ne sont pas fournis : importe les copies de tes propres cartouches ou disques, elles restent sur ton appareil. Moteur : <a href="https://emulatorjs.org">EmulatorJS</a> (GPL-3.0). <b>Version 7</b></p>
+  <p class="foot">Les jeux ne sont pas fournis : importe les copies de tes propres cartouches ou disques, elles restent sur ton appareil. Moteur : <a href="https://emulatorjs.org">EmulatorJS</a> (GPL-3.0). <b>Version 8</b></p>
 </div>
 
-<div id="play"><span id="title" hidden></span><div id="game"></div></div>
+<div id="play"><span id="title" hidden></span><div id="game"></div>
+  <button id="gear" aria-label="Réglages" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2.5" fill="#000"/><circle cx="15" cy="17" r="2.5" fill="#000"/></svg></button>
+  <div id="sheet"><div class="pan">
+    <div class="ph"><b id="stitle">Réglages</b><button id="sclose" aria-label="Fermer">✕</button></div>
+    <p class="lab">Vitesse du jeu</p>
+    <div class="speeds" id="speeds"></div>
+    <p class="lab">Partie</p>
+    <div class="acts">
+      <button id="ssave">Sauvegarder</button>
+      <button id="sload">Charger<small id="sinfo"></small></button>
+      <button id="smute">Couper le son</button>
+      <button id="sreset">Recommencer</button>
+    </div>
+    <button id="squit" class="quit">Quitter le jeu</button>
+  </div></div>
+</div>
 <div id="ask"><div class="box"><b id="aq">Quelle console ?</b><div class="opts" id="opts"></div><button class="x" id="ax">Annuler</button></div></div>
 <div id="conf"><div class="box"><b id="cq"></b><p id="cp" style="color:var(--mute);margin:8px 0 14px"></p><button class="wipe" id="cy" style="width:100%;margin:0 0 8px">Oui, supprimer</button><button class="x" id="cn">Annuler</button></div></div>
 <div id="toast"></div>
@@ -113,7 +144,7 @@ a{color:var(--ink)}
 
 <script>
 /* Mise à jour auto : si une version plus récente est en ligne, on la charge */
-(function(){const V=7;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t,10);if(n>V)location.replace(location.pathname+'?v='+n+location.hash);}).catch(()=>{});}catch(e){}})();
+(function(){const V=8;try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const n=parseInt(t,10);if(n>V)location.replace(location.pathname+'?v='+n+location.hash);}).catch(()=>{});}catch(e){}})();
 </script>
 <script>
 {
@@ -258,8 +289,29 @@ function snap(g){return new Promise(r=>{const E=window.EJS_emulator;if(!E||!E.st
   try{E.gameManager.screenshot().then(png=>{clearTimeout(t);g.cover=new Blob([png],{type:'image/png'});urls.delete(g.name);try{store('readwrite').put(g).onsuccess=()=>r();}catch(e){r();}});}catch(e){clearTimeout(t);r();}});}
 let curGame=null;
 function playFree(f,id){toast('Chargement…');const s=document.createElement('script');s.src=f.src;s.onload=()=>{const b=atob(window.CDP_ROMS[f.key]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);play({name:f.file,title:f.t,id,data:u.buffer,free:1});};s.onerror=()=>toast('Jeu introuvable');document.body.appendChild(s);}
-// Pas de barre en haut : on quitte avec « Exit Emulation » dans le menu du jeu
-(function hook(){const E=window.EJS_emulator;if(!E||!E.on)return setTimeout(hook,300);E.on('exit',()=>setTimeout(()=>location.reload(),300));})();
+// Panneau de réglages en français (remplace la barre de l'émulateur)
+const SPEEDS=[0.5,1,1.5,2,3,4];
+let speed=parseFloat(localStorageGet('cdp-speed'))||1,muted=false;
+const fmt=r=>String(r).replace('.',',')+'×';
+function setSpeed(r){speed=r;localStorageSet('cdp-speed',r);const E=window.EJS_emulator,gm=E&&E.gameManager;
+  if(gm){try{if(r>1){gm.toggleSlowMotion(0);E.isSlowMotion=false;gm.setFastForwardRatio(r);gm.toggleFastForward(1);E.isFastForward=true;}
+    else if(r<1){gm.toggleFastForward(0);E.isFastForward=false;gm.setSlowMotionRatio(1/r);gm.toggleSlowMotion(1);E.isSlowMotion=true;}
+    else{gm.toggleFastForward(0);gm.toggleSlowMotion(0);E.isFastForward=E.isSlowMotion=false;}}catch(e){}}
+  $('speeds').innerHTML=SPEEDS.map(x=>`<button data-sp="${x}" aria-pressed="${x===r}">${fmt(x)}</button>`).join('');}
+$('speeds').onclick=e=>{const b=e.target.closest('[data-sp]');if(b){setSpeed(parseFloat(b.dataset.sp));toast('Vitesse '+fmt(speed));}};
+function loop(on){try{window.EJS_emulator.gameManager.toggleMainLoop(on?1:0);}catch(e){}}
+function openSheet(){$('stitle').textContent=curGame?(curGame.title||pretty(curGame.name)):'Réglages';$('sinfo').textContent=curGame&&curGame.stateAt?'du '+new Date(curGame.stateAt).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'aucune sauvegarde';setSpeed(speed);$('sheet').classList.add('on');loop(false);}
+function closeSheet(){$('sheet').classList.remove('on');loop(true);}
+$('gear').onclick=openSheet;$('sclose').onclick=closeSheet;
+$('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet();};
+$('ssave').onclick=()=>{const g=curGame;try{const st=window.EJS_emulator.gameManager.getState();if(g.free||!db){toast('Sauvegarde impossible ici');return;}g.state=st;g.stateAt=Date.now();store('readwrite').put(g).onsuccess=()=>{toast('Partie sauvegardée');closeSheet();};}catch(e){toast('Sauvegarde impossible');}};
+$('sload').onclick=()=>{const g=curGame;if(!g||!g.state){toast('Aucune sauvegarde pour ce jeu');return;}try{window.EJS_emulator.gameManager.loadState(new Uint8Array(g.state));toast('Partie chargée');closeSheet();}catch(e){toast('Chargement impossible');}};
+$('smute').onclick=()=>{const E=window.EJS_emulator;muted=!muted;try{E.setVolume(muted?0:(E.volume||0.5));}catch(e){}$('smute').textContent=muted?'Remettre le son':'Couper le son';};
+$('sreset').onclick=()=>{try{window.EJS_emulator.gameManager.restart();toast('Jeu recommencé');closeSheet();}catch(e){}};
+$('squit').onclick=async()=>{$('sheet').classList.remove('on');if(curGame)await snap(curGame);location.reload();};
+(function hook(){const E=window.EJS_emulator;if(!E||!E.on)return setTimeout(hook,300);
+  E.on('exit',()=>setTimeout(()=>location.reload(),300));
+  E.on('start',()=>{$('gear').hidden=false;setTimeout(()=>setSpeed(speed),300);});})();
 
 // Ludothèque (IndexedDB, même base que la version précédente)
 function openDb(){return new Promise(r=>{try{const q=indexedDB.open('console-de-poche',1);q.onupgradeneeded=()=>q.result.createObjectStore('roms',{keyPath:'name'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);}catch(e){r(null);}});}
